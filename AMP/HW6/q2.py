@@ -16,6 +16,7 @@ v_0 = 1.0 # Some normalized value of v_0
 Veq = 1.0 # Some normalized value of V_eq
 eps = 0.1 # Some normalized value of epsilon
 v = 1.0 # Some normalized value of v
+a = 0.01
 
 
 denom = np.pi * Rs**2
@@ -33,33 +34,53 @@ def q(y):
     return y / Rs
 
 ### Write v - v_obs(y, z) = v - v_0 - Veq * (y / Rs) * (1 + eps * (z / Rs)**2)
-delta_inside = lambda z, y, v: v - v_0 - Veq * (y / Rs) * (1 + eps * (z / Rs)**2)
+def delta_arg(z, y, v, eps):
+    """Argument of the approximated delta function."""
+    return v - v_0 - Veq * (y / Rs) * (1 + eps * (z / Rs)**2)
 
-Integrand = lambda z, y: -Veq * (y / Rs) * (1 + eps * (z / Rs)**2) * deltaish(delta_inside(z, y, v), 0.01)
+def integrand(z, y, v, eps):
+    return deltaish(delta_arg(z, y, v, eps), a)
 
-zbound_low = lambda y: -np.sqrt(Rs**2 - y**2)
-zbound_high = lambda y: np.sqrt(Rs**2 - y**2)
+def zbound_low(y):
+    return -np.sqrt(Rs**2 - y**2)
 
-phi = dblquad(Integrand, -Rs, Rs, zbound_low, zbound_high)
+def zbound_high(y):
+    return np.sqrt(Rs**2 - y**2)
+
+
 
 ### plot phi(v) vs q, sign flips with q
 qs = np.linspace(-1, 1, 50)
-phis = []
-for q in qs:
-    v = v_0 + Veq * q
-    if q < 0:
-        phi =  dblquad(Integrand, -Rs, Rs, zbound_low, zbound_high)[0]
-    if q > 0:
-        phi = -dblquad(Integrand, -Rs, Rs, zbound_low, zbound_high)[0]
-    
-    phis.append(phi)
+epss = [-0.8, -0.4, 0.0, 0.4, 0.8]
 
+
+## initialize plot
 fig, ax = plt.subplots()
-ax.plot(qs, phis)
+for eps in epss:
+    phis = []
+    for q in qs:
+        v = v_0 + Veq * q
+
+        integral = dblquad(
+            integrand,
+            -Rs, Rs,
+            zbound_low, zbound_high,
+            args=(v, eps)
+        )[0]
+
+        phi = integral / denom
+        phis.append(phi)
+        
+
+    ax.plot(qs, phis, label=f'eps = {eps}')
+
 ax.set(
     xlabel='q = y/Rs',
     ylabel='phi(v)',
-    title='phi(v) vs q'
 )
-
+ax.legend()
 plt.show()
+
+
+
+
