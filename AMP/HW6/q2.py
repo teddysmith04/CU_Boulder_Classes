@@ -79,6 +79,9 @@ ax.set(
     ylabel=r'$\langle \phi(v) \rangle$',
 )
 ax.legend()
+fig.tight_layout()
+
+plt.savefig('/Users/teddysmith/CU Boulder/1st Year/AMP/HWs/Hw6/q2_phi_vs_q.pdf',bbox_inches='tight', dpi=300)
 plt.show()
 
 
