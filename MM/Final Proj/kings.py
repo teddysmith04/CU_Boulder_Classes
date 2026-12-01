@@ -111,7 +111,7 @@ ax[0].set(
     xlim=(2002, T + 2002),
     ylim=(0, 1)
 )
-ax[0].plot(actual_T, real_wpct, color='r', lw=2, label = r'Actual Win Percentage', marker = 'o', ls = '')
+# ax[0].plot(actual_T, real_wpct, color='r', lw=2, label = r'Actual Win Percentage', marker = 'o', ls = '')
 ax[1].plot(np.arange(nsteps) * dt + 2002, variance_winpct_x, color='r', lw=2, label = r'Mean Win Percentage', ls = '-')
 ax[1].set(
     xlabel='Time (years)',
