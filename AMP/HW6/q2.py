@@ -12,7 +12,7 @@ v_obs - v_0 = v_0/c * Veq * y/Rs * (1 + eps * (z/Rs)^2)
 '''
 
 Rs = 1.0 # Some normalized value of r_star
-v_0 = 1.0 # Some normalized value of v_0
+v_0 = 0.0 # Some normalized value of v_0
 Veq = 1.0 # Some normalized value of V_eq
 eps = 0.1 # Some normalized value of epsilon
 v = 1.0 # Some normalized value of v
@@ -50,7 +50,7 @@ def zbound_high(y):
 
 
 ### plot phi(v) vs q, sign flips with q
-qs = np.linspace(-1, 1, 50)
+qs = np.linspace(-3, 3, 100)
 epss = [-0.8, -0.4, 0.0, 0.4, 0.8]
 
 
@@ -72,11 +72,11 @@ for eps in epss:
         phis.append(phi)
         
 
-    ax.plot(qs, phis, label=f'eps = {eps}')
+    ax.plot(qs, phis, label=r'$\epsilon = {:.1f}$'.format(eps))
 
 ax.set(
-    xlabel='q = y/Rs',
-    ylabel='phi(v)',
+    xlabel='q',
+    ylabel=r'$\langle \phi(v) \rangle$',
 )
 ax.legend()
 plt.show()
