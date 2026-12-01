@@ -38,10 +38,9 @@ unk5 = Table(mfile[7].data)
 
 
 ### Print all keys in phot
-print("Photometry keys:")
-print(unk3.colnames)
-print(unk4.colnames)
-print(unk5.colnames)
+print(phot.colnames)
+print('_____________')
+print(phys.colnames)
 
 
 

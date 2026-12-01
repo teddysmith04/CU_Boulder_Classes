@@ -219,3 +219,30 @@ for k in range(len(z_cen)):
     print(f" {Z_EDGES[k]:.0f}-{Z_EDGES[k+1]:.0f}     {nor_N[k]:7.1f}     {nor_med[k]:.3e}      {eps_k:.3f}")
 
 plt.show()
+plt.cla()
+plt.clf()
+plt.close()
+
+
+########################################################################################################################
+## Recreate Fig 10. Looking at the evolution of the baryon efficiency given a constant M/L ratio needed to match observations
+########################################################################################################################
+eps_arr = np.zeros(len(z_cen))
+eps_hi = np.zeros(len(z_cen))
+eps_lo = np.zeros(len(z_cen))
+for i in range(len(z_cen)):
+    eps_arr[i] = eps_needed(all_med[i], z_cen[i]) if all_med[i] > 0 else np.nan
+    eps_lo[i] = eps_needed(all_lo[i], z_cen[i]) if all_med[i] > 0 else np.nan
+    eps_hi[i] = eps_needed(all_hi[i], z_cen[i]) if all_med[i] > 0 else np.nan
+
+fig, ax = plt.subplots(figsize=(8, 6))
+ax.plot(z_cen, eps_arr, 'k', lw=2, label='Baryon Efficiency Needed')
+ax.fill_between(z_cen, eps_lo, eps_hi, color='k', alpha=0.25, label='16-84th percentile')
+ax.axhline(y = 0.16, color = 'r', lw = 2, ls = '--', label = 'Cosmic Baryon Fraction')
+ax.text(4, 0.165, r'$\varepsilon = 0.16$', color = 'r', fontsize = 12, ha = 'left')
+
+ax.set(
+    xlabel = 'Redshift (z)', ylabel = r'Baryon Efficiency $\epsilon$',
+)
+fig.tight_layout()
+plt.show()
