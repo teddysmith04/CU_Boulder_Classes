@@ -3,12 +3,29 @@ import scipy.sparse as sp
 from scipy.sparse.linalg import splu
 import matplotlib.pyplot as plt
 
+
+plt.rcParams.update({
+    'font.size': 14,
+    'font.family': 'serif',
+    'xtick.direction': 'in',
+    'ytick.direction': 'in',
+    'xtick.top': True,
+    'ytick.right': True,
+    'xtick.major.size': 5,
+    'ytick.major.size': 5,
+    'xtick.minor.size': 3,
+    'ytick.minor.size': 3,
+    'xtick.minor.visible': True,
+    'ytick.minor.visible': True,
+
+})
+
 # --- parameters ---
 D0, k, xc = 0.0015, 0.24, 0.35
 x0, sigma0 = 0.74, 0.06
 T  = 25.0      # years
 N  = 2000       # number of cells
-dt = 0.05
+dt = 0.001
 
 # --- grid (cell-centered finite volume) ---
 dx = 1.0 / N
@@ -123,6 +140,21 @@ ax[0].legend()
 ax[1].yaxis.set_label_position("right")
 ax[1].yaxis.tick_right()
 fig.tight_layout()
+plt.show()
+
+fig, ax = plt.subplots(figsize=(8, 6))
+ax.scatter(actual_T, real_wpct, color='r', lw=2, label = r'Actual Win Percentage', marker = 'o', ls = '')
+ax.plot(np.arange(nsteps) * dt + 2002, mean_winpct_x, color='k', lw=2, label = r'Mean Win Percentage', ls = '-')
+
+ax.set(
+    xlabel='Time (years)',
+    ylabel='Mean Win Percentage',
+    title='Mean Win Percentage Over Time',
+    xlim=(2002, T + 2002),
+    ylim=(0, 1)
+)
+
+ax.legend()
 plt.show()
 
 
