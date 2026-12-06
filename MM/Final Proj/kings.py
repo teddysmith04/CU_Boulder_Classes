@@ -2,6 +2,7 @@ import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import splu
 import matplotlib.pyplot as plt
+from tqdm import tqdm
 
 
 plt.rcParams.update({
@@ -23,7 +24,7 @@ plt.rcParams.update({
 # --- parameters ---
 D0, k, xc = 0.0015, 0.24, 0.35
 x0, sigma0 = 0.74, 0.06
-T  = 25.0      # years
+T  = 26.0      # years
 N  = 2000       # number of cells
 dt = 0.001
 
@@ -52,7 +53,7 @@ def build_L(N, dx, x_face, D0, k, xc):
     
     ### Play around with D, if you want to make it depend on x, you can do that here.  For example:
     ## Make D larger for smaller x (i.e., for worse teams, the diffusion is larger)
-    D = D0 * (1 + 0.5 * (1 - xfi))  # for example, make D larger for smaller x
+    D = D0   # for example, make D larger for smaller x
 
     a = D / dx - k * (xfi - xc) / 2  # for right J
     b = -D / dx - k * (xfi - xc) / 2  # for left J
@@ -66,20 +67,18 @@ def build_L(N, dx, x_face, D0, k, xc):
 
     return L, [upper, main, lower]
 
-L, _ = build_L(N, dx, x_face, D0, k, xc)
+
 
 
 
 # --- sanity check before going any further ---
 # TODO: what should the column sums of L be if probability is conserved?
-print('SANITY', np.abs(L.sum(axis=0)).max())
+
 
 
 # --- Crank-Nicolson matrices ---
 I = sp.identity(N, format="csc")
-A = I - 0.5 * dt * L
-B = I + 0.5 * dt * L
-lu = splu(A)
+
 
 # --- time loop ---
 nsteps = int(round(T / dt))
@@ -92,8 +91,15 @@ p30 = np.zeros(nsteps)
 p20 = np.zeros(nsteps)
 variance_winpct_x = np.zeros(nsteps)
 
-for n in range(nsteps):
+for n in tqdm(range(nsteps)):
     # one CN step using lu.solve and B
+    L, _ = build_L(N, dx, x_face, D0, k, xc)
+    if np.abs(L.sum(axis=0)).max() > 1e-5:
+        raise ValueError("Column sums of L are not zero! Probability is not conserved.")
+    
+    A = I - 0.5 * dt * L
+    B = I + 0.5 * dt * L
+    lu = splu(A)
     u = lu.solve(B @ u)
     winpct = np.sum(x*u) * dx
     mean_winpct_x[n] = winpct
@@ -110,9 +116,9 @@ for n in range(nsteps):
     # print(f"t={n*dt:.2f} years: win pct = {winpct:.4f}")
 
 ### Actual stats of kings from historical data
-actual_T = np.arange(2002, 2026)
+actual_T = np.arange(2002, 2027)
 real_wpct = np.array([
-    0.720, 0.671, 0.610, 0.537, 0.402, 0.463, 0.207, 0.305, 0.293, 0.333, 0.341, 0.341, 0.354, 0.402, 0.39, 0.329, 0.476, 0.431, 0.431, 0.366, 0.585, 0.561, 0.488, 0.268
+    0.720, 0.671, 0.610, 0.537, 0.402, 0.463, 0.207, 0.305, 0.293, 0.333, 0.341, 0.341, 0.354, 0.402, 0.39, 0.329, 0.476, 0.431, 0.431, 0.366, 0.585, 0.561, 0.488, 0.268, 0.095
 ])
 
 ### Plot playoff probability over time
