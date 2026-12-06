@@ -54,15 +54,21 @@ nII_tot = sahaH(T) / (1 + sahaH(T))
 nI_tot = 1 / (1 + sahaH(T))
 
 
+
+
 fig, ax = plt.subplots(figsize=(10, 6))
-ax.plot(T, nII_tot, label=r'$n_H^{(+1)}/n_H$', color='blue')
-ax.plot(T, nI_tot, label=r'$n_H^{(0)}/n_H$', color='orange')
+ax.plot(T, nII_tot, label=r'$n_{\rm H\ II}/n_H$', color='blue')
+ax.plot(T, nI_tot, label=r'$n_{\rm H \ I}/n_H$', color='orange')
 ax.set_xlabel('Temperature (K)', fontsize=14)
 ax.set_ylabel('Ionization Fraction', fontsize=14)
+ax.set(
+    xscale = 'log'
+)
 
 ax.set_title('Saha Ionization Fraction vs Temperature', fontsize=16)
 ax.legend(frameon=False, fontsize=12)
 
+plt.savefig('/Users/teddysmith/CU Boulder/1st Year/AMP/Final/HSaha.pdf', dpi=300, bbox_inches='tight')
 plt.show()
 plt.cla()
 plt.clf()
@@ -85,9 +91,9 @@ nII_nHe = saha_gen(T, 24.6 * eV, g1, g2, ne) / (1 + saha_gen(T, 24.6 * eV, g1, g
 nIII_nHe = saha_gen(T, 54.4 * eV, g2, g3, ne) * saha_gen(T, 24.6 * eV, g1, g2, ne) / (1 + saha_gen(T, 24.6 * eV, g1, g2, ne) + saha_gen(T, 54.4 * eV, g2, g3, ne) * saha_gen(T, 24.6 * eV, g1, g2, ne))
 
 fig, ax = plt.subplots(figsize=(10, 6))
-ax.plot(T, nI_nHe, label=r'$n_{He}^{(0)}/n_{He}$', color='blue')
-ax.plot(T, nII_nHe, label=r'$n_{He}^{(+1)}/n_{He}$', color='orange')
-ax.plot(T, nIII_nHe, label=r'$n_{He}^{(+2)}/n_{He}$', color='green')
+ax.plot(T, nI_nHe, label=r'$n_{\rm He\ I}/n_{\rm He}$', color='blue')
+ax.plot(T, nII_nHe, label=r'$n_{\rm He\ II }/n_{\rm He}$', color='orange')
+ax.plot(T, nIII_nHe, label=r'$n_{\rm He\ III}/n_{\rm He}$', color='green')
 
 ax.set(
     xlabel='Temperature (K)',
@@ -97,6 +103,8 @@ ax.set(
 )
 
 ax.legend(frameon=False, fontsize=12)
+
+plt.savefig('/Users/teddysmith/CU Boulder/1st Year/AMP/Final/HeSaha.pdf', dpi=300, bbox_inches='tight')
 plt.show()
 plt.cla()
 plt.clf()
@@ -120,7 +128,7 @@ nA_nH = (boltzmann_H_n2 / (1 + boltzmann_H_n2)) * (nI_tot)
 peak = np.max(nA_nH)
 
 fig, ax = plt.subplots(figsize=(10, 6))
-ax.plot(T, nA_nH, label=r'$n_{H}^{(n=2)}/n_{H}$', color='blue')
+ax.plot(T, nA_nH, label=r'$n_{\rm H\ I}^{(n=2)}/n_{H}$', color='r')
 
 ax.set(
     xlabel='Temperature (K)',
@@ -148,12 +156,13 @@ peak_scale = peak / peakB
 nB_nHe *= peak_scale
 
 
-ax.plot(T, nB_nHe, label=r'$n_{He}^{(2^3P_2)}/n_{He}$', color='r')
+ax.plot(T, nB_nHe, label=r'$n_{\rm He\ I}^{(2^3P_2)}/n_{\rm He}$', color='g')
 ax.set(
     xlabel='Temperature (K)',
     xscale='log',
     ylabel='Excited State Fraction',
     # title='Boltzmann Excitation Fraction for Helium He I 4471'
+    ylim = (0, peak * 1.05)
 )
 
 
@@ -172,16 +181,21 @@ peakC_scale = peak / peakC
 nC_nHeII *= peakC_scale
 
 
-ax.plot(T, nC_nHeII, label=r'$n_{He^{+}}^{(n=4)}/n_{He^{+}}$', color='g')
+ax.plot(T, nC_nHeII, label=r'$n_{\rm He \ II}^{(n=4)}/n_{\rm He}$', color='b')
 
-THa = 10000
-THeI = 20000
-THeII = 40000
+T_Arange = [8000, 12000]
+T_Brange = [14000, 22000]
+T_Orange = [30000, 60000]
 
-ax.axvline(THa, color='blue', ls='--', lw=1)
-ax.axvline(THeI, color='orange', ls='--', lw=1)
-ax.axvline(THeII, color='green', ls='--', lw=1)
+ax.fill_between(T_Arange, 0, peak * 1.05, color='r', alpha=0.1)
+ax.fill_between(T_Brange, 0, peak * 1.05, color='g', alpha=0.1)
+ax.fill_between(T_Orange, 0, peak * 1.05, color='b', alpha=0.1)
+
+ax.text(8000, peak * 0.5, 'A-Type Star', color='r', fontsize=12)
+ax.text(16000, peak * 0.6, 'B-Type Star', color='g', fontsize=12)
+ax.text(40000, peak * 0.7, 'O-Type Star', color='b', fontsize=12)
 
 
 ax.legend(frameon=False, fontsize=12)
+plt.savefig('/Users/teddysmith/CU Boulder/1st Year/AMP/Final/ExcitedStates.pdf', dpi=300, bbox_inches='tight')
 plt.show()
