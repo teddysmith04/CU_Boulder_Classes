@@ -21,17 +21,27 @@ plt.rcParams.update({
 
 })
 
+###Set random seed
+np.random.seed(420)
+
 # --- parameters ---
 D0, k, xc = 0.0015, 0.24, 0.35
 x0, sigma0 = 0.74, 0.06
 T  = 26.0      # years
-N  = 2000       # number of cells
-dt = 0.001
+N  = 1000       # number of cells
+dt = 0.005
 
 # --- grid (cell-centered finite volume) ---
 dx = 1.0 / N
 x      = (np.arange(N) + 0.5) * dx   # cell centers: where u lives
 x_face = np.arange(N + 1) * dx       # faces: where flux J lives
+
+
+def Dfunc(x):
+    """
+    Return diffusion coefficient D(x) as a function of x.
+    """
+    return D0 * (1 + (x0 - x))  # for 
 
 # --- initial condition ---
 u = np.exp(-(x - x0)**2 / (2 * sigma0**2))
@@ -93,7 +103,7 @@ variance_winpct_x = np.zeros(nsteps)
 
 for n in tqdm(range(nsteps)):
     # one CN step using lu.solve and B
-    L, _ = build_L(N, dx, x_face, D0, k, xc)
+    L, _ = build_L(N, dx, x_face, Dfunc(x_face[1:-1]), k, xc)
     if np.abs(L.sum(axis=0)).max() > 1e-5:
         raise ValueError("Column sums of L are not zero! Probability is not conserved.")
     
@@ -145,12 +155,16 @@ ax[1].set(
 ax[0].legend()
 ax[1].yaxis.set_label_position("right")
 ax[1].yaxis.tick_right()
-fig.tight_layout()
+
+plt.savefig('/Users/teddysmith/CU Boulder/1st Year/MathMeth/Final/playoff_chances.pdf', bbox_inches='tight')
+
 plt.show()
 
+
 fig, ax = plt.subplots(figsize=(8, 6))
-ax.scatter(actual_T, real_wpct, color='r', lw=2, label = r'Actual Win Percentage', marker = 'o', ls = '')
+ax.scatter(actual_T, real_wpct, color='r', lw=2, label = r'Actual Win Percentage', marker = 'o')
 ax.plot(np.arange(nsteps) * dt + 2002, mean_winpct_x, color='k', lw=2, label = r'Mean Win Percentage', ls = '-')
+ax.fill_between(np.arange(nsteps) * dt + 2002, mean_winpct_x - 1 * np.sqrt(variance_winpct_x), mean_winpct_x + 1 *np.sqrt(variance_winpct_x), color='k', alpha=0.2, label = r'$\pm 1\sigma$')
 
 ax.set(
     xlabel='Time (years)',
@@ -161,7 +175,66 @@ ax.set(
 )
 
 ax.legend()
+
+plt.savefig('/Users/teddysmith/CU Boulder/1st Year/MathMeth/Final/winpct.pdf', bbox_inches='tight')
 plt.show()
+
+
+
+### Function that calculates probability of the kings having a certain win percentage for a certain year
+def P_win(winpct, year):
+    """
+    Calculate the probability of the kings having a certain win percentage for a certain year.
+    """
+    nstep = int(round((year - 2002) / dt))
+    if nstep < 0 or nstep >= nsteps:
+        raise ValueError("Year out of range. Must be between 2002 and 2026.")
+    
+    return u[np.argmin(np.abs(x - winpct))] * dx
+
+
+### Draw randomly from gaussian each year to see if kings make playoffs 
+# for n in tqdm(range(nsteps)):
+#     winpct_gaussian = np.random.normal(mean_winpct_x[n], np.sqrt(variance_winpct_x[n]))
+#     ### Draw a random point on gaussian
+
+#     ## if a whole number year, check if kings make playoffs
+#     ## is a year every 1000th time step
+#     if n % 1000 == 0:
+#         year = int(n * dt + 2002)
+#         if winpct_gaussian > 0.5:
+#             # print(f"In {year}, the Kings made the playoffs with a win percentage of {winpct_gaussian:.3f}.")
+#         else:
+#             print(f"In {year}, the Kings did not make the playoffs with a win percentage of {winpct_gaussian:.3f}.")
+    
+ 
+
+### Monte Carlo simulation to see how many times the kings make the playoffs in 1000 simulated seasons each season
+for n in range(nsteps):
+    winpct_gaussian = np.random.normal(mean_winpct_x[n], np.sqrt(variance_winpct_x[n]), size=10000)
+    ### Draw a random point on gaussian
+
+    ## if a whole number year, check if kings make playoffs
+    ## is a year every 1000th time step
+    if n % 200 == 0:
+        year = int(n * dt + 2002)
+        playoffs = np.sum(winpct_gaussian > 0.519)
+        print(f"In {year}, the Kings made the playoffs {playoffs} times out of 10000 simulated seasons.")
+
+
+for n in range(nsteps):
+    winpct_gaussian = np.random.normal(mean_winpct_x[n], np.sqrt(variance_winpct_x[n]), size=10000)
+    ### Draw a random point on gaussian
+
+    ## if a whole number year, check if kings make playoffs
+    ## is a year every 1000th time step
+    if n % 200 == 0:
+        year = int(n * dt + 2002)
+        p_2027 = np.sum(winpct_gaussian < 0.095)
+        print(f"In {year}, the Kings had teh same winpct as teh 2027 season {p_2027} times out of 10000 simulated seasons.")
+
+
+
 
 
 
