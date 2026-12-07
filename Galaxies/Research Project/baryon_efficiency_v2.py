@@ -24,8 +24,8 @@ MASTER_PATH = (sys.argv[1] if len(sys.argv) > 1
                else '/Volumes/Research/COSMOS-Web/COSMOSWeb_mastercatalog_v1.1.fits')
 
 M_LIM = 10.0                       # log10(M*/Msun) threshold used in Fig. 5
-Z_EDGES = np.arange(4, 11, 1.0)    # Delta z = 1 bins, as in the paper
-SURVEY_AREA_DEG2 = 0.54            # NIRCam area. Use the *unmasked* area if you can (see notes)
+Z_EDGES = np.arange(5, 11, 1.0)    # Delta z = 1 bins, as in the paper
+SURVEY_AREA_DEG2 = 0.5            # NIRCam area. Use the *unmasked* area if you can (see notes)
 F_BARYON = 0.16                    # cosmic baryon fraction used in the paper
 EPS_LIST = [0.05, 0.14, 0.2, 0.3, 0.5, 1.0]   # baryon conversion efficiencies to draw
 COLOR_CUT = 1.5                    # F277W - F444W > 1.5 -> ERO (Barro et al. 2024)
@@ -43,7 +43,7 @@ def shell_volume(zmin, zmax, area_deg2, cosmo):
     """Comoving volume [Mpc^3] of the redshift shell seen over `area_deg2`."""
     dmin, dmax = cosmo.comoving_distance([zmin, zmax]).value
     omega = area_deg2 * (np.pi / 180.0) ** 2           # steradians
-    return omega / 3.0 * (dmax ** 3 - dmin ** 3)
+    return omega / 3.0 * (dmax ** 3- dmin ** 3)
 
 
 def draw_split_normal(med, s_lo, s_hi, n_draws, rng):
@@ -128,11 +128,11 @@ condition_clean = np.logical_and.reduce((
     phot['warn_flag'] == 0,                       # No warning flag
     np.abs(phot['mag_auto_f444w']) < 30,          # Remove very faint objects
     np.abs(phot['mag_auto_f277w']) < 30,
-    phot['flag_star_hsc'] == 0,                   # Remove objects in HSC star mask area
+    # phot['flag_star_hsc'] == 0,                   # Remove objects in HSC star mask area
     phot['flux_auto_f277w'] > 0,                  # Remove objects with negative flux
     phot['flux_auto_f444w'] > 0,
-    phys['chi_star'] > 10.0,
-    np.abs(phys['zfinal'] - phys['zpdf_l68']) < 1.0,
+    phys['chi_star'] > 20.0,
+    # np.abs(phys['zfinal'] - phys['zpdf_l68']) < 1.0,
     phot['snr_f277w'] > 5,
     phot['snr_f444w'] > 5,
 ))
@@ -238,8 +238,8 @@ for i in range(len(z_cen)):
 fig, ax = plt.subplots(figsize=(8, 6))
 ax.plot(z_cen, eps_arr, 'k', lw=2, label='Baryon Efficiency Needed')
 ax.fill_between(z_cen, eps_lo, eps_hi, color='k', alpha=0.25, label='16-84th percentile')
-ax.axhline(y = 0.16, color = 'r', lw = 2, ls = '--', label = 'Cosmic Baryon Fraction')
-ax.text(4, 0.165, r'$\varepsilon = 0.16$', color = 'r', fontsize = 12, ha = 'left')
+ax.axhline(y = 0.14, color = 'r', lw = 2, ls = '--', label = 'Cosmic Baryon Fraction')
+ax.text(9, 0.145, r'$\varepsilon = 0.14$', color = 'r', fontsize = 12, ha = 'left')
 
 ax.set(
     xlabel = 'Redshift (z)', ylabel = r'Baryon Efficiency $\epsilon$',
